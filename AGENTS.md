@@ -15,6 +15,13 @@ OpenTelemetry 이미지를 갱신할 때는 Google distroless(`gcr.io/distroless
   - `open-telemetry/agent/build-java-images.sh <major> <temurin-version> false <variant>` (로컬은 `publish=false`)
 - `open-telemetry/old/`와 README의 "관리하지 않는 이미지"는 수정하지 않습니다.
 
+## Microsoft SQL Server 이미지 갱신 정책
+
+- 관리 버전은 2025, 2022, 2019입니다. 베이스 태그는 `.github/workflows/mssql.yml`의 `matrix.base` 한 곳에서 관리합니다.
+- 베이스 태그는 버전별 최신 CU·GDR로 맞춥니다. 확인: `curl -s https://mcr.microsoft.com/v2/mssql/server/tags/list`
+- Dockerfile은 `mssql/Dockerfile` 하나이며 `BASE_IMAGE` 인자로 버전을 고릅니다.
+- 검증: `docker build --platform linux/amd64 --build-arg BASE_IMAGE=mcr.microsoft.com/mssql/server:<base> -t mssql:test mssql && mssql/test-image.sh mssql:test`
+
 ## 커밋
 
 Conventional Commits 형식에 설명은 한국어로 씁니다. 예: `docs: README 이미지 안내 정리`

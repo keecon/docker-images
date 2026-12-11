@@ -1,15 +1,12 @@
-FROM mcr.microsoft.com/mssql/server:2022-CU13-ubuntu-22.04
-
-WORKDIR /usr/local/mssql
-
-COPY ./bin ./bin
-COPY ./init.d ./init.d
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
 
 USER root
-
-RUN chmod +x ./bin/entrypoint.sh
-RUN chmod +x ./bin/configure-db.sh
-
+COPY --chmod=755 bin/entrypoint.sh /usr/local/mssql/bin/entrypoint.sh
+COPY --chmod=755 bin/sqlcmd-compat.sh /opt/mssql-tools/bin/sqlcmd
+RUN mkdir -p /usr/local/mssql/init.d
 USER mssql
 
-ENTRYPOINT ["./bin/entrypoint.sh"]
+WORKDIR /usr/local/mssql
+ENTRYPOINT ["/usr/local/mssql/bin/entrypoint.sh"]
+CMD []
