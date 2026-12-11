@@ -13,7 +13,6 @@ OpenTelemetry 이미지를 갱신할 때는 Google distroless(`gcr.io/distroless
 - 검증
   - `python3 -m unittest discover -s open-telemetry/agent/tests` (Docker 불필요)
   - `open-telemetry/agent/build-java-images.sh <major> <temurin-version> false <variant>` (로컬은 `publish=false`)
-- `open-telemetry/old/`와 README의 "관리하지 않는 이미지"는 수정하지 않습니다.
 
 ## Microsoft SQL Server 이미지 갱신 정책
 

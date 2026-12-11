@@ -18,6 +18,7 @@
 - 새 Java LTS를 추가하면 가장 오래된 LTS의 신규 빌드와 배포를 중단합니다.
   - 기존 Temurin JDK와 JRE는 같은 패치·빌드 버전으로 함께 갱신합니다. Distroless는 베이스 이미지(`:latest`) 갱신을 반영하려면 재빌드가 필요하며, Temurin 버전은 distroless와 일치시킵니다.
 - OpenTelemetry 이미지를 갱신할 때는 Google distroless(`gcr.io/distroless/java*-debian*`)를 기준으로 Debian 릴리스, Temurin 버전, 사용자(nonroot 65532)·`LANG` 등 관련 설정을 맞춥니다.
+- Tomcat 이미지는 제공하지 않습니다. 지원되는 Tomcat 이미지에 [Java Agent](https://opentelemetry.io/docs/zero-code/java/agent/getting-started/)를 직접 설치하세요.
 - FFmpeg 이미지는 Debian 13 distroless와 Debian FFmpeg 패키지를 사용합니다.
 - `jdkXX-alpine`, `jreXX-alpine`, `jdkXX-ffmpeg` 태그의 신규 배포는 중단했으며 기존 태그는 갱신되지 않습니다.
 
@@ -45,19 +46,3 @@ services:
     - ./data:/var/opt/mssql
     - ./setup.sql:/usr/local/mssql/init.d/setup.sql:ro
 ```
-
-## 관리하지 않는 이미지
-
-- Gradle
-- MinIO, MinIO Client
-- Node.js
-- PostgreSQL
-- Microsoft SQL Server 2017
-- TCP Proxy
-- OpenTelemetry Agent 1.x
-- JDK 11 이하 및 Tomcat 전용 이미지
-
-> Agent 1.x, JDK 11 및 Tomcat 전용 이미지는 신규 빌드와 배포도 중단했습니다. 관련 파일은 `open-telemetry/old/`에 보관하며 유지·검증하지 않습니다.
-> Tomcat은 지원되는 이미지를 직접 관리하고 [Java Agent](https://opentelemetry.io/docs/zero-code/java/agent/getting-started/)를 설치하세요.
-
-지원이 종료된 OpenTelemetry 이미지의 전용 파일과 비활성화한 워크플로는 `open-telemetry/old/`에 보관합니다. 지원 중인 이미지가 함께 사용하는 공통 파일은 원래 위치에 유지합니다.
