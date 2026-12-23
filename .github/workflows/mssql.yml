@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
     - mssql/**
+    - '!mssql/README.md'
     - .github/workflows/mssql.yml
   pull_request:
     paths:
     - mssql/**
+    - '!mssql/README.md'
     - .github/workflows/mssql.yml
   workflow_dispatch:
     inputs:

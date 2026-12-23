@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
     - gradle/**
+    - '!gradle/README.md'
     - .github/workflows/gradle.yml
   pull_request:
     paths:
     - gradle/**
+    - '!gradle/README.md'
     - .github/workflows/gradle.yml
   workflow_dispatch:
     inputs:

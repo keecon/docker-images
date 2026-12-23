@@ -28,8 +28,12 @@ OpenTelemetry 이미지를 갱신할 때는 Google distroless(`gcr.io/distroless
   - Temurin: OpenTelemetry 이미지와 같은 버전을 사용합니다.
 - 태그는 `<gradle>-jdk<major>`와 이동 태그 `<gradle-major>-jdk<major>`입니다. 이동 태그가 겹치지 않도록 같은 조합은 `matrix`에 하나만 둡니다.
 - `ncp-iam-authenticator` 버전·SHA256은 `gradle/Dockerfile`의 `ARG` 기본값입니다.
-- 버전을 바꾸면 `README.md`의 태그도 갱신합니다.
+- 버전을 바꾸면 `gradle/README.md`의 태그도 갱신합니다.
 - 검증: `docker build --platform linux/amd64 --build-arg JAVA_MAJOR=<major> --build-arg TEMURIN_VERSION=<temurin> --build-arg GRADLE_VERSION=<gradle> --build-arg GRADLE_SHA256=<sha256> -t gradle:test gradle && gradle/test-image.sh gradle:test <major> <gradle>`
+
+## 문서
+
+- 최상위 `README.md`에는 이미지별 배지와 한 줄 설명만 둡니다. 상세 내용은 각 이미지 디렉터리의 `README.md`에 씁니다.
 
 ## 커밋
 
