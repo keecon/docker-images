@@ -46,3 +46,16 @@ services:
     - ./data:/var/opt/mssql
     - ./setup.sql:/usr/local/mssql/init.d/setup.sql:ro
 ```
+
+## Gradle 빌드 이미지
+
+- NCP SourceBuild에서 `./gradlew jib`을 실행하는 `linux/amd64` 이미지입니다: `ghcr.io/keecon/gradle:9.9.0-jdk25`, `ghcr.io/keecon/gradle:8.14.7-jdk21`.
+  - `9-jdk25`, `8-jdk21`은 각 최신 배포 이미지를 가리키는 이동 태그입니다. Gradle 버전을 wrapper와 맞추려면 전체 버전 태그를 사용하세요.
+- Debian 13 slim에 Temurin JDK, Git, curl, `envsubst`, `ncp-iam-authenticator`를 포함합니다. `kubectl`은 포함하지 않습니다.
+- 태그의 Gradle 배포판(`-bin`)을 미리 담아, 앱의 `distributionUrl`이 같으면 `./gradlew`가 Gradle을 내려받지 않습니다.
+  - 버전이 다르면 wrapper가 해당 버전을 내려받아 실행합니다.
+- 이미지 태그는 jib과 같은 axion-release 값을 사용하세요.
+
+```sh
+export IMAGE_TAG=$(./gradlew currentVersion -q -Prelease.quiet --no-daemon)
+```

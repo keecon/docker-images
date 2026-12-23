@@ -21,6 +21,16 @@ OpenTelemetry 이미지를 갱신할 때는 Google distroless(`gcr.io/distroless
 - Dockerfile은 `mssql/Dockerfile` 하나이며 `BASE_IMAGE` 인자로 버전을 고릅니다.
 - 검증: `docker build --platform linux/amd64 --build-arg BASE_IMAGE=mcr.microsoft.com/mssql/server:<base> -t mssql:test mssql && mssql/test-image.sh mssql:test`
 
+## Gradle 빌드 이미지 갱신 정책
+
+- JDK·Gradle 버전은 `.github/workflows/gradle.yml`의 `matrix.include` 한 곳에서 관리합니다.
+  - Gradle: 사용하는 앱의 `main` 브랜치 `gradle-wrapper.properties`와 맞춥니다. SHA256 확인: `curl -sL https://services.gradle.org/distributions/gradle-<version>-bin.zip.sha256`
+  - Temurin: OpenTelemetry 이미지와 같은 버전을 사용합니다.
+- 태그는 `<gradle>-jdk<major>`와 이동 태그 `<gradle-major>-jdk<major>`입니다. 이동 태그가 겹치지 않도록 같은 조합은 `matrix`에 하나만 둡니다.
+- `ncp-iam-authenticator` 버전·SHA256은 `gradle/Dockerfile`의 `ARG` 기본값입니다.
+- 버전을 바꾸면 `README.md`의 태그도 갱신합니다.
+- 검증: `docker build --platform linux/amd64 --build-arg JAVA_MAJOR=<major> --build-arg TEMURIN_VERSION=<temurin> --build-arg GRADLE_VERSION=<gradle> --build-arg GRADLE_SHA256=<sha256> -t gradle:test gradle && gradle/test-image.sh gradle:test <major> <gradle>`
+
 ## 커밋
 
 Conventional Commits 형식에 설명은 한국어로 씁니다. 예: `docs: README 이미지 안내 정리`

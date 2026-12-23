@@ -1,0 +1,75 @@
+name: gradle
+
+on:
+  push:
+    branches: [main]
+    paths:
+    - gradle/**
+    - .github/workflows/gradle.yml
+  pull_request:
+    paths:
+    - gradle/**
+    - .github/workflows/gradle.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified images to GHCR
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gradle-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-test-publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Published as <gradle>-jdk<java> and <gradle-major>-jdk<java>, so keep one entry per moving tag.
+        # gradle matches the apps' gradle-wrapper.properties; sha256 is from https://services.gradle.org/distributions/gradle-<version>-bin.zip.sha256
+        include:
+        - java: 25
+          temurin: 25.0.5.1_2
+          gradle: 9.9.0
+          sha256: 0b00b0ffe07c4d4789c12d4935a44a7057d55774b7540bd4a3f76f336deb177a
+        - java: 21
+          temurin: 21.0.13.1_2
+          gradle: 8.14.7
+          sha256: 903bfc4bc7622323124054c10f509246212a1902948bdaf26c379cca8735e856
+    env:
+      PUBLISH: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+      IMAGE: ghcr.io/keecon/gradle:${{ matrix.gradle }}-jdk${{ matrix.java }}
+    steps:
+    - uses: actions/checkout@v7
+    - name: Build
+      run: >-
+        docker build --platform linux/amd64
+        --build-arg JAVA_MAJOR=${{ matrix.java }}
+        --build-arg TEMURIN_VERSION=${{ matrix.temurin }}
+        --build-arg GRADLE_VERSION=${{ matrix.gradle }}
+        --build-arg GRADLE_SHA256=${{ matrix.sha256 }}
+        -t "$IMAGE" gradle
+    - name: Test
+      run: ./gradle/test-image.sh "$IMAGE" ${{ matrix.java }} ${{ matrix.gradle }}
+    - uses: docker/login-action@v4
+      if: env.PUBLISH == 'true'
+      with:
+        registry: ghcr.io
+        username: ${{ secrets.DOCKER_USERNAME }}
+        password: ${{ secrets.DOCKER_PASSWORD }}
+    - name: Publish the tested image
+      if: env.PUBLISH == 'true'
+      env:
+        GRADLE: ${{ matrix.gradle }}
+        JAVA: ${{ matrix.java }}
+      run: |
+        major_image="ghcr.io/keecon/gradle:${GRADLE%%.*}-jdk$JAVA"
+        docker tag "$IMAGE" "$major_image"
+        docker push "$IMAGE"
+        docker push "$major_image"
